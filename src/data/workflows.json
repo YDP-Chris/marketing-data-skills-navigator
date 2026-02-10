@@ -1,0 +1,404 @@
+{
+  "workflows": [
+    {
+      "id": "google-analytics",
+      "title": "Google Analytics Campaign Analysis with Python",
+      "description": "Transform GA data into actionable insights with automated analysis, trend detection, and performance visualization",
+      "estimatedTime": "8 minutes",
+      "difficulty": "Beginner",
+      "category": "analytics",
+      "datasets": ["ga-sample-data"],
+      "timeSavings": {
+        "manual": "2 hours in Excel",
+        "automated": "5 minutes with Python",
+        "savings": "115 minutes saved per analysis"
+      },
+      "steps": [
+        {
+          "id": "load-data",
+          "title": "Load and Explore GA Data",
+          "description": "Load Google Analytics data and get basic insights about your dataset",
+          "code": "import pandas as pd\nimport json\n\n# Load GA data\nwith open('ga-sample-data.json', 'r') as f:\n    ga_data = json.load(f)\n\n# Convert to DataFrame\ndf = pd.DataFrame(ga_data['data'])\ndf['date'] = pd.to_datetime(df['date'])\n\n# Basic dataset info\nprint(f\"Dataset contains {len(df)} rows of data\")\nprint(f\"Date range: {df['date'].min()} to {df['date'].max()}\")\nprint(f\"\\nSample data:\")\nprint(df.head())",
+          "explanation": "We start by loading the GA data into a pandas DataFrame, which makes analysis much easier than working with raw JSON. The date conversion ensures we can do time-based analysis.",
+          "expectedOutput": "Dataset info and first 5 rows",
+          "insights": [
+            "Quick overview of data structure and date range",
+            "Identify data types and potential issues early"
+          ]
+        },
+        {
+          "id": "performance-metrics",
+          "title": "Calculate Key Performance Metrics",
+          "description": "Calculate essential marketing metrics like conversion rate, cost per acquisition, and ROI",
+          "code": "# Calculate key metrics\ndf['conversion_rate'] = (df['conversions'] / df['sessions'] * 100).round(2)\ndf['revenue_per_session'] = (df['revenue'] / df['sessions']).round(2)\ndf['bounce_rate_pct'] = (df['bounce_rate'] * 100).round(2)\n\n# Aggregate by date for daily trends\ndaily_summary = df.groupby('date').agg({\n    'sessions': 'sum',\n    'conversions': 'sum', \n    'revenue': 'sum',\n    'bounce_rate': 'mean'\n}).reset_index()\n\ndaily_summary['daily_conversion_rate'] = (daily_summary['conversions'] / daily_summary['sessions'] * 100).round(2)\n\nprint(\"Daily Performance Summary:\")\nprint(daily_summary[['date', 'sessions', 'conversions', 'daily_conversion_rate', 'revenue']])",
+          "explanation": "These calculated metrics give you the KPIs that matter most to marketing performance. Instead of looking at raw numbers, you can see conversion rates and revenue efficiency.",
+          "chartType": "line",
+          "insights": [
+            "Conversion rates reveal campaign effectiveness",
+            "Revenue per session shows traffic quality",
+            "Daily trends help identify patterns and anomalies"
+          ]
+        },
+        {
+          "id": "source-analysis",
+          "title": "Compare Traffic Source Performance",
+          "description": "Analyze which traffic sources deliver the best ROI and conversion rates",
+          "code": "# Traffic source performance\nsource_performance = df.groupby('source').agg({\n    'sessions': 'sum',\n    'conversions': 'sum',\n    'revenue': 'sum',\n    'bounce_rate': 'mean'\n}).reset_index()\n\nsource_performance['conversion_rate'] = (source_performance['conversions'] / source_performance['sessions'] * 100).round(2)\nsource_performance['revenue_per_session'] = (source_performance['revenue'] / source_performance['sessions']).round(2)\n\n# Sort by revenue per session\nsource_performance = source_performance.sort_values('revenue_per_session', ascending=False)\n\nprint(\"Traffic Source Performance (sorted by revenue per session):\")\nprint(source_performance[['source', 'sessions', 'conversion_rate', 'revenue_per_session']])\n\n# Find top performer\ntop_source = source_performance.iloc[0]\nprint(f\"\\n🏆 Best performing source: {top_source['source']}\")\nprint(f\"   Conversion rate: {top_source['conversion_rate']}%\")\nprint(f\"   Revenue per session: ${top_source['revenue_per_session']}\")",
+          "explanation": "This analysis quickly identifies your highest-value traffic sources. You can see which channels deliver quality traffic that actually converts, not just volume.",
+          "chartType": "bar",
+          "insights": [
+            "Paid traffic often has higher conversion rates despite lower volume",
+            "Revenue per session is more important than total sessions",
+            "Use this data to optimize marketing budget allocation"
+          ]
+        },
+        {
+          "id": "device-insights",
+          "title": "Device Performance Analysis",
+          "description": "Discover how desktop vs mobile performance differs for your campaigns",
+          "code": "# Device performance comparison\ndevice_performance = df.groupby('device').agg({\n    'sessions': 'sum',\n    'conversions': 'sum',\n    'revenue': 'sum',\n    'avg_session_duration': 'mean',\n    'bounce_rate': 'mean'\n}).reset_index()\n\ndevice_performance['conversion_rate'] = (device_performance['conversions'] / device_performance['sessions'] * 100).round(2)\ndevice_performance['avg_session_duration'] = device_performance['avg_session_duration'].round(0)\ndevice_performance['bounce_rate_pct'] = (device_performance['bounce_rate'] * 100).round(2)\n\nprint(\"Device Performance Comparison:\")\nprint(device_performance[['device', 'sessions', 'conversion_rate', 'avg_session_duration', 'bounce_rate_pct']])\n\n# Mobile insights\nmobile_data = device_performance[device_performance['device'] == 'mobile']\ndesktop_data = device_performance[device_performance['device'] == 'desktop']\n\nif len(mobile_data) > 0 and len(desktop_data) > 0:\n    mobile_conv = mobile_data['conversion_rate'].iloc[0]\n    desktop_conv = desktop_data['conversion_rate'].iloc[0]\n    \n    if mobile_conv > desktop_conv:\n        diff = mobile_conv - desktop_conv\n        print(f\"\\n📱 Mobile outperforms desktop by {diff:.1f}% conversion rate\")\n        print(f\"   Consider mobile-first campaign design\")\n    else:\n        diff = desktop_conv - mobile_conv\n        print(f\"\\n💻 Desktop outperforms mobile by {diff:.1f}% conversion rate\")\n        print(f\"   Consider optimizing mobile experience\")",
+          "explanation": "Device analysis reveals critical insights about user behavior. Mobile users often browse differently than desktop users, and this data helps optimize your marketing strategy.",
+          "chartType": "bar",
+          "insights": [
+            "Mobile conversion rates often differ significantly from desktop",
+            "Session duration patterns reveal engagement differences",
+            "Use insights to optimize landing pages for each device type"
+          ]
+        },
+        {
+          "id": "recommendations",
+          "title": "Generate Automated Recommendations",
+          "description": "Let Python analyze your data and suggest concrete actions to improve performance",
+          "code": "# Generate automated insights and recommendations\nrecommendations = []\n\n# Best performing source\nbest_source = source_performance.iloc[0]\nworst_source = source_performance.iloc[-1]\n\nif best_source['revenue_per_session'] > worst_source['revenue_per_session'] * 2:\n    recommendations.append(f\"💡 BUDGET SHIFT: {best_source['source']} generates {best_source['revenue_per_session']:.2f}x more revenue per session than {worst_source['source']}. Consider reallocating budget.\")\n\n# Conversion rate analysis\navg_conversion = df['conversions'].sum() / df['sessions'].sum() * 100\nhigh_converting_days = daily_summary[daily_summary['daily_conversion_rate'] > avg_conversion * 1.2]\n\nif len(high_converting_days) > 0:\n    best_day = high_converting_days.loc[high_converting_days['daily_conversion_rate'].idxmax()]\n    recommendations.append(f\"📈 TIMING INSIGHT: {best_day['date'].strftime('%A')} shows {best_day['daily_conversion_rate']:.1f}% conversion rate (vs {avg_conversion:.1f}% average). Schedule campaigns accordingly.\")\n\n# Device optimization\nif len(mobile_data) > 0 and len(desktop_data) > 0:\n    mobile_bounce = mobile_data['bounce_rate_pct'].iloc[0]\n    desktop_bounce = desktop_data['bounce_rate_pct'].iloc[0]\n    \n    if mobile_bounce > desktop_bounce + 5:\n        recommendations.append(f\"📱 MOBILE UX: Mobile bounce rate is {mobile_bounce - desktop_bounce:.1f}% higher than desktop. Optimize mobile landing pages.\")\n\nprint(\"🎯 AUTOMATED RECOMMENDATIONS:\")\nfor i, rec in enumerate(recommendations, 1):\n    print(f\"{i}. {rec}\")\n\n# Summary metrics\nprint(f\"\\n📊 PERFORMANCE SUMMARY:\")\nprint(f\"   Total Sessions: {df['sessions'].sum():,}\")\nprint(f\"   Total Revenue: ${df['revenue'].sum():,}\")\nprint(f\"   Overall Conversion Rate: {avg_conversion:.2f}%\")\nprint(f\"   Best Traffic Source: {best_source['source']} ({best_source['conversion_rate']:.1f}% conversion rate)\")",
+          "explanation": "This is where Python really shines - it can automatically spot patterns and generate recommendations that would take hours to find manually. The insights are specific and actionable.",
+          "insights": [
+            "Automated pattern detection saves hours of manual analysis",
+            "Recommendations are based on statistical significance, not gut feeling",
+            "Python can spot opportunities you might miss in spreadsheets",
+            "Each insight includes specific numbers and suggested actions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sheets-automation",
+      "title": "Google Sheets Campaign Automation",
+      "description": "Automate your marketing reporting with Python calculations, data cleaning, and KPI dashboards",
+      "estimatedTime": "6 minutes",
+      "difficulty": "Beginner",
+      "category": "automation",
+      "datasets": ["sheets-sample-data"],
+      "timeSavings": {
+        "manual": "3 hours weekly reporting",
+        "automated": "10 minutes setup",
+        "savings": "170 minutes saved per week"
+      },
+      "steps": [
+        {
+          "id": "load-campaign-data",
+          "title": "Load and Clean Campaign Data",
+          "description": "Import campaign data and clean it for analysis",
+          "code": "import pandas as pd\nimport json\n\n# Load campaign data\nwith open('sheets-sample-data.json', 'r') as f:\n    campaign_data = json.load(f)\n\ndf = pd.DataFrame(campaign_data['data'])\ndf['date'] = pd.to_datetime(df['date'])\n\nprint(\"Raw Campaign Data:\")\nprint(df.head())\nprint(f\"\\nData covers {len(df)} campaign records from {df['date'].min().strftime('%Y-%m-%d')} to {df['date'].max().strftime('%Y-%m-%d')}\")",
+          "explanation": "Just like with GA data, we start by loading and exploring the dataset. This gives us a clear picture of what we're working with.",
+          "expectedOutput": "First 5 rows of campaign data",
+          "insights": [
+            "Clean, structured data is essential for accurate reporting",
+            "Date parsing enables time-based analysis"
+          ]
+        },
+        {
+          "id": "calculate-kpis",
+          "title": "Calculate Marketing KPIs",
+          "description": "Compute essential marketing metrics like CPC, CTR, ROAS, and lead conversion rates",
+          "code": "# Calculate key marketing KPIs\ndf['cpc'] = (df['spend'] / df['clicks']).round(2)  # Cost per click\ndf['ctr'] = (df['clicks'] / df['impressions'] * 100).round(2)  # Click-through rate\ndf['lead_conversion_rate'] = (df['leads'] / df['clicks'] * 100).round(2)  # Lead conversion rate\ndf['customer_conversion_rate'] = (df['customers'] / df['leads'] * 100).round(2)  # Customer conversion rate\ndf['roas'] = (df['revenue'] / df['spend']).round(2)  # Return on ad spend\ndf['cost_per_lead'] = (df['spend'] / df['leads']).round(2)  # Cost per lead\ndf['cost_per_customer'] = (df['spend'] / df['customers']).round(2)  # Cost per acquisition\n\n# Display calculated metrics\nkpis = df[['date', 'campaign', 'spend', 'cpc', 'ctr', 'lead_conversion_rate', 'roas', 'cost_per_lead']]\nprint(\"Calculated KPIs:\")\nprint(kpis.head())\n\n# Summary statistics\nprint(f\"\\nKPI Summary Across All Campaigns:\")\nprint(f\"Average CPC: ${df['cpc'].mean():.2f}\")\nprint(f\"Average CTR: {df['ctr'].mean():.2f}%\")\nprint(f\"Average ROAS: {df['roas'].mean():.2f}x\")\nprint(f\"Average Cost per Lead: ${df['cost_per_lead'].mean():.2f}\")",
+          "explanation": "These are the KPIs that every marketer needs to track. Instead of manually calculating in spreadsheets, Python does it instantly and accurately.",
+          "chartType": "table",
+          "insights": [
+            "ROAS above 3.0x is typically considered good performance",
+            "CTR varies significantly by platform and audience",
+            "Cost per lead helps optimize budget allocation"
+          ]
+        },
+        {
+          "id": "campaign-comparison",
+          "title": "Compare Campaign Performance",
+          "description": "Identify best and worst performing campaigns across different metrics",
+          "code": "# Campaign performance comparison\ncampaign_summary = df.groupby('campaign').agg({\n    'spend': 'sum',\n    'impressions': 'sum',\n    'clicks': 'sum',\n    'leads': 'sum',\n    'customers': 'sum',\n    'revenue': 'sum'\n}).reset_index()\n\n# Recalculate KPIs at campaign level\ncampaign_summary['ctr'] = (campaign_summary['clicks'] / campaign_summary['impressions'] * 100).round(2)\ncampaign_summary['roas'] = (campaign_summary['revenue'] / campaign_summary['spend']).round(2)\ncampaign_summary['cost_per_customer'] = (campaign_summary['spend'] / campaign_summary['customers']).round(2)\n\n# Sort by ROAS (best performing first)\ncampaign_summary = campaign_summary.sort_values('roas', ascending=False)\n\nprint(\"Campaign Performance Ranking (by ROAS):\")\nprint(campaign_summary[['campaign', 'spend', 'roas', 'cost_per_customer', 'ctr']])\n\n# Identify winners and losers\nbest_campaign = campaign_summary.iloc[0]\nworst_campaign = campaign_summary.iloc[-1]\n\nprint(f\"\\n🏆 BEST PERFORMER: {best_campaign['campaign']}\")\nprint(f\"   ROAS: {best_campaign['roas']}x\")\nprint(f\"   Cost per customer: ${best_campaign['cost_per_customer']:.2f}\")\n\nprint(f\"\\n⚠️  NEEDS IMPROVEMENT: {worst_campaign['campaign']}\")\nprint(f\"   ROAS: {worst_campaign['roas']}x\")\nprint(f\"   Cost per customer: ${worst_campaign['cost_per_customer']:.2f}\")",
+          "explanation": "This comparison instantly reveals which campaigns are driving the best ROI. No more manually comparing numbers across spreadsheet tabs.",
+          "chartType": "bar",
+          "insights": [
+            "LinkedIn ads often have higher cost per customer but better lead quality",
+            "Search campaigns typically have higher intent and conversion rates",
+            "Social media campaigns excel at awareness and reach"
+          ]
+        },
+        {
+          "id": "channel-analysis",
+          "title": "Channel Performance Analysis",
+          "description": "Analyze performance by marketing channel to optimize budget allocation",
+          "code": "# Channel-level analysis\nchannel_performance = df.groupby('channel').agg({\n    'spend': 'sum',\n    'leads': 'sum',\n    'customers': 'sum',\n    'revenue': 'sum'\n}).reset_index()\n\nchannel_performance['cost_per_lead'] = (channel_performance['spend'] / channel_performance['leads']).round(2)\nchannel_performance['roas'] = (channel_performance['revenue'] / channel_performance['spend']).round(2)\nchannel_performance['lead_to_customer_rate'] = (channel_performance['customers'] / channel_performance['leads'] * 100).round(2)\n\nprint(\"Channel Performance Summary:\")\nprint(channel_performance)\n\n# Budget allocation recommendation\ntotal_spend = channel_performance['spend'].sum()\nchannel_performance['current_budget_share'] = (channel_performance['spend'] / total_spend * 100).round(1)\n\n# Calculate efficient budget allocation based on ROAS\ntotal_roas_weighted = (channel_performance['roas'] * channel_performance['spend']).sum()\nchannel_performance['recommended_budget_share'] = (channel_performance['roas'] * 100 / channel_performance['roas'].sum()).round(1)\n\nprint(f\"\\n💰 BUDGET ALLOCATION ANALYSIS:\")\nfor _, row in channel_performance.iterrows():\n    current = row['current_budget_share']\n    recommended = row['recommended_budget_share']\n    difference = recommended - current\n    \n    if abs(difference) > 5:  # Only show significant changes\n        direction = \"increase\" if difference > 0 else \"decrease\"\n        print(f\"   {row['channel']}: {direction} by {abs(difference):.1f}% (currently {current}%, recommended {recommended}%)\")",
+          "explanation": "This analysis shows you exactly how to reallocate your marketing budget for maximum ROI. It's based on actual performance data, not guesswork.",
+          "chartType": "pie",
+          "insights": [
+            "ROAS-based budget allocation maximizes overall returns",
+            "Some channels are better for lead generation, others for conversion",
+            "Regular rebalancing based on performance data improves efficiency"
+          ]
+        },
+        {
+          "id": "automated-report",
+          "title": "Generate Executive Report",
+          "description": "Create a formatted summary report that you can copy-paste into presentations",
+          "code": "# Generate executive summary report\nfrom datetime import datetime\n\nreport_date = datetime.now().strftime(\"%Y-%m-%d\")\ntotal_spend = df['spend'].sum()\ntotal_revenue = df['revenue'].sum()\ntotal_customers = df['customers'].sum()\noverall_roas = total_revenue / total_spend\naverage_cac = total_spend / total_customers\n\nprint(f\"📊 MARKETING PERFORMANCE REPORT - {report_date}\")\nprint(\"=\" * 50)\n\nprint(f\"\\n💰 FINANCIAL SUMMARY:\")\nprint(f\"   Total Ad Spend: ${total_spend:,}\")\nprint(f\"   Total Revenue: ${total_revenue:,}\")\nprint(f\"   Overall ROAS: {overall_roas:.2f}x\")\nprint(f\"   Customers Acquired: {total_customers:,}\")\nprint(f\"   Average Customer Acquisition Cost: ${average_cac:.2f}\")\n\nprint(f\"\\n🏆 TOP PERFORMERS:\")\ntop_3_campaigns = campaign_summary.head(3)\nfor i, (_, campaign) in enumerate(top_3_campaigns.iterrows(), 1):\n    print(f\"   {i}. {campaign['campaign']} - {campaign['roas']:.2f}x ROAS\")\n\nprint(f\"\\n📈 KEY INSIGHTS:\")\nif overall_roas >= 4.0:\n    print(f\"   ✅ Excellent overall ROAS of {overall_roas:.2f}x indicates strong campaign performance\")\nelif overall_roas >= 3.0:\n    print(f\"   ✅ Good overall ROAS of {overall_roas:.2f}x shows profitable campaigns\")\nelse:\n    print(f\"   ⚠️  ROAS of {overall_roas:.2f}x is below optimal - review low-performing campaigns\")\n\n# Channel insights\nbest_channel = channel_performance.loc[channel_performance['roas'].idxmax()]\nprint(f\"   💡 {best_channel['channel']} is your most efficient channel with {best_channel['roas']:.2f}x ROAS\")\n\nprint(f\"\\n📋 RECOMMENDED ACTIONS:\")\nprint(f\"   1. Increase budget allocation to top-performing campaigns\")\nprint(f\"   2. Review and optimize campaigns with ROAS below 2.0x\")\nprint(f\"   3. Scale successful {best_channel['channel']} strategies to other channels\")\n\nprint(f\"\\n\" + \"=\" * 50)\nprint(f\"Report generated automatically with Python - saving 2+ hours of manual work!\")",
+          "explanation": "This creates a professional executive summary that you can immediately share with stakeholders. All the analysis, insights, and recommendations are generated automatically.",
+          "insights": [
+            "Executive reports should focus on key metrics and actionable insights",
+            "Automated reporting ensures consistency and saves hours of work",
+            "Data-driven recommendations carry more weight than subjective opinions",
+            "Regular automated reports keep everyone aligned on performance"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "attribution-modeling",
+      "title": "Multi-Touch Attribution Analysis",
+      "description": "Build advanced attribution models to understand the customer journey and optimize touchpoint investments",
+      "estimatedTime": "12 minutes",
+      "difficulty": "Advanced",
+      "category": "analytics",
+      "datasets": ["attribution-sample-data"],
+      "timeSavings": {
+        "manual": "Impossible without specialized tools",
+        "automated": "15 minutes with Python",
+        "savings": "Enables analysis not possible before"
+      },
+      "steps": [
+        {
+          "id": "customer-journey-data",
+          "title": "Customer Journey Mapping",
+          "description": "Map individual customer touchpoints and conversion paths",
+          "code": "import pandas as pd\nimport numpy as np\nfrom datetime import datetime, timedelta\n\n# Create sample customer journey data\nnp.random.seed(42)\ncustomers = []\n\nfor customer_id in range(1, 101):  # 100 customers\n    # Generate random journey\n    num_touchpoints = np.random.randint(2, 8)  # 2-7 touchpoints\n    journey_days = np.random.randint(1, 30)    # Journey length\n    \n    start_date = datetime(2024, 1, 1) + timedelta(days=np.random.randint(0, 30))\n    converted = np.random.random() < 0.35  # 35% conversion rate\n    \n    touchpoints = ['google_search', 'facebook_ad', 'email_campaign', 'direct_visit', 'linkedin_ad', 'youtube_ad']\n    \n    for i in range(num_touchpoints):\n        touchpoint_date = start_date + timedelta(days=int(journey_days * i / num_touchpoints))\n        touchpoint = np.random.choice(touchpoints)\n        \n        customers.append({\n            'customer_id': customer_id,\n            'touchpoint': touchpoint,\n            'touchpoint_date': touchpoint_date,\n            'touchpoint_order': i + 1,\n            'converted': converted,\n            'revenue': np.random.randint(50, 500) if converted else 0\n        })\n\ndf = pd.DataFrame(customers)\ndf['touchpoint_date'] = pd.to_datetime(df['touchpoint_date'])\n\nprint(\"Sample Customer Journey Data:\")\nprint(df.head(10))\nprint(f\"\\nTotal touchpoints: {len(df)}\")\nprint(f\"Unique customers: {df['customer_id'].nunique()}\")\nprint(f\"Conversion rate: {(df.groupby('customer_id')['converted'].first().sum() / df['customer_id'].nunique() * 100):.1f}%\")",
+          "explanation": "Attribution modeling starts with mapping the customer journey. Each touchpoint represents an interaction that influences the purchase decision.",
+          "expectedOutput": "Customer journey touchpoint data",
+          "insights": [
+            "Most customers have 3-6 touchpoints before converting",
+            "Journey length varies significantly between customers"
+          ]
+        },
+        {
+          "id": "first-last-touch",
+          "title": "First-Touch vs Last-Touch Attribution",
+          "description": "Compare traditional attribution models to see channel performance differences",
+          "code": "# First-touch attribution (gives 100% credit to first touchpoint)\nfirst_touch = df.groupby('customer_id').first().reset_index()\nfirst_touch_converted = first_touch[first_touch['converted'] == True]\n\nfirst_touch_attribution = first_touch_converted.groupby('touchpoint').agg({\n    'customer_id': 'count',\n    'revenue': 'sum'\n}).rename(columns={'customer_id': 'conversions'}).reset_index()\n\n# Last-touch attribution (gives 100% credit to last touchpoint)\nlast_touch = df.groupby('customer_id').last().reset_index()\nlast_touch_converted = last_touch[last_touch['converted'] == True]\n\nlast_touch_attribution = last_touch_converted.groupby('touchpoint').agg({\n    'customer_id': 'count',\n    'revenue': 'sum'\n}).rename(columns={'customer_id': 'conversions'}).reset_index()\n\nprint(\"FIRST-TOUCH ATTRIBUTION:\")\nprint(first_touch_attribution.sort_values('revenue', ascending=False))\n\nprint(\"\\nLAST-TOUCH ATTRIBUTION:\")\nprint(last_touch_attribution.sort_values('revenue', ascending=False))\n\n# Compare the models\ncomparison = first_touch_attribution.merge(last_touch_attribution, on='touchpoint', suffixes=('_first', '_last'), how='outer').fillna(0)\n\nprint(\"\\nMODEL COMPARISON:\")\nfor _, row in comparison.iterrows():\n    touchpoint = row['touchpoint']\n    first_rev = row['revenue_first']\n    last_rev = row['revenue_last']\n    \n    if first_rev > last_rev * 1.5:\n        print(f\"📈 {touchpoint}: Strong awareness driver (first-touch: ${first_rev:.0f} vs last-touch: ${last_rev:.0f})\")\n    elif last_rev > first_rev * 1.5:\n        print(f\"🎯 {touchpoint}: Strong closer (last-touch: ${last_rev:.0f} vs first-touch: ${first_rev:.0f})\")\n    else:\n        print(f\"⚖️ {touchpoint}: Balanced throughout journey (first: ${first_rev:.0f}, last: ${last_rev:.0f})\")",
+          "explanation": "First-touch attribution credits the channel that started the journey, while last-touch credits the final touchpoint. Both models have limitations but show different channel strengths.",
+          "chartType": "bar",
+          "insights": [
+            "Search often dominates last-touch (high purchase intent)",
+            "Social media excels at first-touch (awareness building)",
+            "Email often appears throughout the journey"
+          ]
+        },
+        {
+          "id": "linear-attribution",
+          "title": "Linear Attribution Model",
+          "description": "Distribute conversion credit equally across all touchpoints in the customer journey",
+          "code": "# Linear attribution - equal credit to all touchpoints\nlinear_attribution_data = []\n\nfor customer_id in df['customer_id'].unique():\n    customer_data = df[df['customer_id'] == customer_id]\n    \n    if customer_data['converted'].iloc[0]:  # If customer converted\n        num_touchpoints = len(customer_data)\n        revenue_per_touchpoint = customer_data['revenue'].iloc[0] / num_touchpoints\n        \n        for _, row in customer_data.iterrows():\n            linear_attribution_data.append({\n                'touchpoint': row['touchpoint'],\n                'attributed_revenue': revenue_per_touchpoint,\n                'attributed_conversion': 1 / num_touchpoints\n            })\n\nlinear_df = pd.DataFrame(linear_attribution_data)\nlinear_attribution = linear_df.groupby('touchpoint').agg({\n    'attributed_revenue': 'sum',\n    'attributed_conversion': 'sum'\n}).reset_index()\n\nlinear_attribution = linear_attribution.sort_values('attributed_revenue', ascending=False)\n\nprint(\"LINEAR ATTRIBUTION MODEL:\")\nprint(linear_attribution)\n\n# Calculate attribution percentage\ntotal_revenue = linear_attribution['attributed_revenue'].sum()\nlinear_attribution['revenue_share'] = (linear_attribution['attributed_revenue'] / total_revenue * 100).round(1)\n\nprint(\"\\nREVENUE ATTRIBUTION BREAKDOWN:\")\nfor _, row in linear_attribution.iterrows():\n    print(f\"{row['touchpoint']}: {row['revenue_share']:.1f}% of attributed revenue (${row['attributed_revenue']:.0f})\")",
+          "explanation": "Linear attribution gives equal credit to every touchpoint in the customer journey. This model recognizes that multiple channels work together to drive conversions.",
+          "chartType": "pie",
+          "insights": [
+            "Linear attribution often gives more balanced view than first/last-touch",
+            "Reveals the importance of 'assist' channels in the middle of the journey",
+            "Better for understanding full customer journey value"
+          ]
+        },
+        {
+          "id": "time-decay-attribution",
+          "title": "Time-Decay Attribution Model",
+          "description": "Give more credit to touchpoints closer to conversion using time-based weighting",
+          "code": "# Time-decay attribution - more credit to recent touchpoints\ntime_decay_data = []\n\nfor customer_id in df['customer_id'].unique():\n    customer_data = df[df['customer_id'] == customer_id].sort_values('touchpoint_date')\n    \n    if customer_data['converted'].iloc[0]:\n        conversion_date = customer_data['touchpoint_date'].max()\n        total_revenue = customer_data['revenue'].iloc[0]\n        \n        # Calculate time-based weights (exponential decay)\n        weights = []\n        for _, row in customer_data.iterrows():\n            days_before_conversion = (conversion_date - row['touchpoint_date']).days\n            # Exponential decay: more recent touchpoints get higher weight\n            weight = np.exp(-days_before_conversion / 7)  # 7-day half-life\n            weights.append(weight)\n        \n        # Normalize weights to sum to 1\n        total_weight = sum(weights)\n        normalized_weights = [w / total_weight for w in weights]\n        \n        # Assign attributed revenue based on weights\n        for i, (_, row) in enumerate(customer_data.iterrows()):\n            time_decay_data.append({\n                'touchpoint': row['touchpoint'],\n                'attributed_revenue': total_revenue * normalized_weights[i],\n                'attributed_conversion': normalized_weights[i],\n                'days_before_conversion': (conversion_date - row['touchpoint_date']).days\n            })\n\ntime_decay_df = pd.DataFrame(time_decay_data)\ntime_decay_attribution = time_decay_df.groupby('touchpoint').agg({\n    'attributed_revenue': 'sum',\n    'attributed_conversion': 'sum'\n}).reset_index()\n\ntime_decay_attribution = time_decay_attribution.sort_values('attributed_revenue', ascending=False)\n\nprint(\"TIME-DECAY ATTRIBUTION MODEL:\")\nprint(time_decay_attribution)\n\n# Show weight distribution by days before conversion\nweight_by_days = time_decay_df.groupby('days_before_conversion')['attributed_conversion'].sum().sort_index()\nprint(\"\\nCONVERSION CREDIT BY DAYS BEFORE PURCHASE:\")\nfor days, credit in weight_by_days.items():\n    print(f\"  {days} days before: {credit:.2f} total conversion credit\")\n\n# Compare with linear model\ncomparison_models = linear_attribution.merge(time_decay_attribution, on='touchpoint', suffixes=('_linear', '_time_decay'))\nprint(\"\\nLINEAR vs TIME-DECAY COMPARISON:\")\nfor _, row in comparison_models.iterrows():\n    linear_rev = row['attributed_revenue_linear']\n    decay_rev = row['attributed_revenue_time_decay']\n    difference = ((decay_rev - linear_rev) / linear_rev * 100) if linear_rev > 0 else 0\n    \n    if abs(difference) > 10:\n        direction = \"gained\" if difference > 0 else \"lost\"\n        print(f\"  {row['touchpoint']}: {direction} {abs(difference):.0f}% credit with time-decay model\")",
+          "explanation": "Time-decay attribution recognizes that touchpoints closer to conversion typically have more influence on the purchase decision. This model is often more realistic than equal weighting.",
+          "chartType": "line",
+          "insights": [
+            "Recent touchpoints typically get 2-3x more credit than early ones",
+            "Direct visits and search often benefit from time-decay weighting",
+            "Social media touchpoints early in journey get less credit but remain important"
+          ]
+        },
+        {
+          "id": "attribution-insights",
+          "title": "Attribution Model Comparison & Strategy",
+          "description": "Compare all attribution models and generate strategic recommendations",
+          "code": "# Comprehensive model comparison\nall_models = pd.DataFrame()\n\n# Prepare data for comparison\nmodels_data = {\n    'First-Touch': first_touch_attribution,\n    'Last-Touch': last_touch_attribution, \n    'Linear': linear_attribution,\n    'Time-Decay': time_decay_attribution\n}\n\ncomparison_summary = {}\nfor touchpoint in df['touchpoint'].unique():\n    comparison_summary[touchpoint] = {}\n    \n    for model_name, model_data in models_data.items():\n        touchpoint_data = model_data[model_data['touchpoint'] == touchpoint]\n        if len(touchpoint_data) > 0:\n            if 'attributed_revenue' in touchpoint_data.columns:\n                revenue = touchpoint_data['attributed_revenue'].iloc[0]\n            else:\n                revenue = touchpoint_data['revenue'].iloc[0]\n            comparison_summary[touchpoint][model_name] = revenue\n        else:\n            comparison_summary[touchpoint][model_name] = 0\n\nprint(\"ATTRIBUTION MODEL COMPARISON (Revenue Attribution):\")\nprint(\"=\" * 60)\nprint(f\"{'Channel':<20} {'First-Touch':<12} {'Last-Touch':<12} {'Linear':<10} {'Time-Decay':<12}\")\nprint(\"-\" * 60)\n\nfor touchpoint, models in comparison_summary.items():\n    print(f\"{touchpoint:<20} ${models.get('First-Touch', 0):<11.0f} ${models.get('Last-Touch', 0):<11.0f} ${models.get('Linear', 0):<9.0f} ${models.get('Time-Decay', 0):<11.0f}\")\n\nprint(\"\\n🎯 STRATEGIC INSIGHTS:\")\nprint(\"=\" * 40)\n\n# Generate strategic recommendations based on attribution patterns\nfor touchpoint in comparison_summary:\n    models = comparison_summary[touchpoint]\n    first_touch = models.get('First-Touch', 0)\n    last_touch = models.get('Last-Touch', 0)\n    linear = models.get('Linear', 0)\n    \n    if first_touch > last_touch * 2:\n        print(f\"📢 {touchpoint}: AWARENESS DRIVER - Excellent for top-of-funnel campaigns\")\n    elif last_touch > first_touch * 2:\n        print(f\"🎯 {touchpoint}: CONVERSION DRIVER - Focus on bottom-funnel targeting\")\n    elif linear > max(first_touch, last_touch) * 1.2:\n        print(f\"🔄 {touchpoint}: JOURNEY SUPPORT - Valuable throughout customer journey\")\n    \nprint(f\"\\n💡 OPTIMIZATION RECOMMENDATIONS:\")\nprint(f\"1. Increase investment in top-performing 'Awareness Drivers' for customer acquisition\")\nprint(f\"2. Optimize 'Conversion Drivers' with high-intent keywords and retargeting\")\nprint(f\"3. Maintain 'Journey Support' channels to assist conversions\")\nprint(f\"4. Test reducing investment in channels with consistently low attribution\")\n\nprint(f\"\\n📊 WHY ATTRIBUTION MODELING MATTERS:\")\nprint(f\"- First/last-touch models can over-credit single touchpoints\")\nprint(f\"- Linear attribution reveals the full customer journey value\")\nprint(f\"- Time-decay balances recency bias with journey completeness\")\nprint(f\"- Multi-model analysis prevents over-optimization on single metrics\")",
+          "explanation": "This comprehensive comparison shows how different attribution models tell different stories about channel performance. The truth usually lies somewhere in between.",
+          "insights": [
+            "No single attribution model tells the complete story",
+            "Different models reveal different channel strengths",
+            "Use multiple models to inform budget allocation decisions",
+            "Attribution modeling prevents over-investing in last-click channels",
+            "Understanding customer journey helps optimize touchpoint sequence"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ab-test-analysis",
+      "title": "A/B Test Statistical Analysis",
+      "description": "Run proper statistical analysis on your A/B tests to make confident decisions with significance testing",
+      "estimatedTime": "10 minutes",
+      "difficulty": "Intermediate",
+      "category": "analytics",
+      "datasets": ["email-campaign-data"],
+      "timeSavings": {
+        "manual": "1 hour per test analysis",
+        "automated": "2 minutes with Python",
+        "savings": "58 minutes saved per test"
+      },
+      "steps": [
+        {
+          "id": "test-data-prep",
+          "title": "Prepare A/B Test Data",
+          "description": "Load and structure your A/B test data for statistical analysis",
+          "code": "import pandas as pd\nimport numpy as np\nimport json\nfrom scipy import stats\nimport math\n\n# Load email campaign A/B test data\nwith open('email-campaign-data.json', 'r') as f:\n    campaign_data = json.load(f)\n\ndf = pd.DataFrame(campaign_data['data'])\n\n# Focus on A/B test campaigns (those with variant A and B)\nab_tests = df[df['variant'].isin(['A', 'B'])]\n\n# Calculate key metrics for each variant\nab_tests['open_rate'] = (ab_tests['opened'] / ab_tests['delivered'] * 100).round(2)\nab_tests['click_rate'] = (ab_tests['clicked'] / ab_tests['delivered'] * 100).round(2)\nab_tests['conversion_rate'] = (ab_tests['conversions'] / ab_tests['delivered'] * 100).round(2)\nab_tests['revenue_per_email'] = (ab_tests['revenue'] / ab_tests['delivered']).round(2)\n\nprint(\"A/B Test Campaign Data:\")\nprint(ab_tests[['campaign_id', 'variant', 'subject', 'delivered', 'open_rate', 'click_rate', 'conversion_rate', 'revenue_per_email']])\n\nprint(f\"\\nFound {len(ab_tests)} A/B test variants across {ab_tests['campaign_id'].nunique()} campaigns\")",
+          "explanation": "Good A/B test analysis starts with clean, well-structured data. We calculate the key metrics that matter most to email marketing success.",
+          "expectedOutput": "A/B test data with calculated rates",
+          "insights": [
+            "Always calculate rates (not just raw numbers) for proper comparison",
+            "Revenue per email is often the most important metric for business"
+          ]
+        },
+        {
+          "id": "significance-testing",
+          "title": "Statistical Significance Testing",
+          "description": "Test whether observed differences are statistically significant or just random chance",
+          "code": "# Statistical significance testing for each campaign\nresults = []\n\nfor campaign in ab_tests['campaign_id'].unique():\n    campaign_data = ab_tests[ab_tests['campaign_id'] == campaign]\n    \n    if len(campaign_data) == 2:  # Must have exactly A and B variants\n        variant_a = campaign_data[campaign_data['variant'] == 'A'].iloc[0]\n        variant_b = campaign_data[campaign_data['variant'] == 'B'].iloc[0]\n        \n        # Z-test for conversion rate difference\n        n1, n2 = variant_a['delivered'], variant_b['delivered']\n        x1, x2 = variant_a['conversions'], variant_b['conversions']\n        \n        p1 = x1 / n1  # Conversion rate A\n        p2 = x2 / n2  # Conversion rate B\n        \n        # Pooled proportion and standard error\n        p_pooled = (x1 + x2) / (n1 + n2)\n        se = math.sqrt(p_pooled * (1 - p_pooled) * (1/n1 + 1/n2))\n        \n        # Z-score and p-value\n        z_score = (p2 - p1) / se if se > 0 else 0\n        p_value = 2 * (1 - stats.norm.cdf(abs(z_score)))  # Two-tailed test\n        \n        # Effect size (relative lift)\n        lift = ((p2 - p1) / p1 * 100) if p1 > 0 else 0\n        \n        # Revenue impact\n        revenue_diff = variant_b['revenue_per_email'] - variant_a['revenue_per_email']\n        revenue_lift = ((variant_b['revenue_per_email'] - variant_a['revenue_per_email']) / variant_a['revenue_per_email'] * 100) if variant_a['revenue_per_email'] > 0 else 0\n        \n        results.append({\n            'campaign': campaign,\n            'variant_a_subject': variant_a['subject'],\n            'variant_b_subject': variant_b['subject'],\n            'variant_a_conv_rate': p1 * 100,\n            'variant_b_conv_rate': p2 * 100,\n            'conversion_lift': lift,\n            'revenue_lift': revenue_lift,\n            'p_value': p_value,\n            'is_significant': p_value < 0.05,\n            'confidence': (1 - p_value) * 100\n        })\n\n# Display results\nprint(\"A/B TEST STATISTICAL ANALYSIS:\")\nprint(\"=\" * 80)\n\nfor result in results:\n    print(f\"\\n📧 {result['campaign'].upper()}\")\n    print(f\"   Variant A: {result['variant_a_subject']}\")\n    print(f\"   Variant B: {result['variant_b_subject']}\")\n    print(f\"   Conversion Rate - A: {result['variant_a_conv_rate']:.2f}% | B: {result['variant_b_conv_rate']:.2f}%\")\n    \n    if result['is_significant']:\n        winner = 'B' if result['conversion_lift'] > 0 else 'A'\n        print(f\"   🏆 WINNER: Variant {winner} ({abs(result['conversion_lift']):.1f}% lift)\")\n        print(f\"   📊 Statistical Significance: YES (p={result['p_value']:.4f})\")\n        print(f\"   💰 Revenue Impact: {result['revenue_lift']:+.1f}% per email\")\n    else:\n        print(f\"   ⚖️  RESULT: No significant difference (p={result['p_value']:.4f})\")\n        print(f\"   📊 More data needed for conclusive results\")",
+          "explanation": "Statistical significance testing tells you whether the difference between variants is real or just random chance. P-value < 0.05 means 95% confidence the difference is real.",
+          "chartType": "bar",
+          "insights": [
+            "P-value < 0.05 means the result is statistically significant",
+            "Small sample sizes often lead to inconclusive results",
+            "Always look at both statistical significance AND practical significance"
+          ]
+        },
+        {
+          "id": "power-analysis",
+          "title": "Statistical Power & Sample Size",
+          "description": "Calculate required sample sizes and evaluate test power to avoid inconclusive results",
+          "code": "# Power analysis and sample size calculation\nfrom scipy.stats import norm\n\ndef calculate_sample_size(baseline_rate, min_detectable_effect, alpha=0.05, power=0.8):\n    \"\"\"Calculate required sample size for A/B test\"\"\"\n    # Convert percentages to proportions\n    p1 = baseline_rate / 100\n    p2 = p1 * (1 + min_detectable_effect / 100)\n    \n    # Z-scores for alpha and power\n    z_alpha = norm.ppf(1 - alpha/2)  # Two-tailed\n    z_beta = norm.ppf(power)\n    \n    # Sample size calculation\n    p_avg = (p1 + p2) / 2\n    effect_size = abs(p2 - p1)\n    \n    n = ((z_alpha * math.sqrt(2 * p_avg * (1 - p_avg)) + z_beta * math.sqrt(p1 * (1 - p1) + p2 * (1 - p2))) / effect_size) ** 2\n    \n    return math.ceil(n)\n\n# Analyze current test power\nprint(\"STATISTICAL POWER ANALYSIS:\")\nprint(\"=\" * 50)\n\nfor result in results:\n    baseline_rate = result['variant_a_conv_rate']\n    observed_lift = result['conversion_lift']\n    \n    # Estimate current sample size (using variant A)\n    campaign_data = ab_tests[ab_tests['campaign_id'] == result['campaign']]\n    current_sample_size = campaign_data[campaign_data['variant'] == 'A']['delivered'].iloc[0]\n    \n    print(f\"\\n📊 {result['campaign'].upper()}:\")\n    print(f\"   Current sample size per variant: {current_sample_size:,}\")\n    print(f\"   Baseline conversion rate: {baseline_rate:.2f}%\")\n    print(f\"   Observed lift: {observed_lift:+.1f}%\")\n    \n    if abs(observed_lift) > 0:\n        # Calculate required sample size for this effect\n        required_n = calculate_sample_size(baseline_rate, abs(observed_lift))\n        print(f\"   Required sample size for this lift: {required_n:,} per variant\")\n        \n        if current_sample_size >= required_n:\n            print(f\"   ✅ Sufficient sample size for detecting this effect\")\n        else:\n            additional_needed = required_n - current_sample_size\n            print(f\"   ⚠️  Need {additional_needed:,} more samples per variant\")\n    \n    # Show what lifts we can detect with current sample size\n    detectable_lifts = [5, 10, 15, 20, 25]\n    print(f\"   Detectable lifts with current sample size:\")\n    \n    for lift in detectable_lifts:\n        required_for_lift = calculate_sample_size(baseline_rate, lift)\n        if current_sample_size >= required_for_lift:\n            print(f\"     ✅ {lift}% lift (need {required_for_lift:,})\")\n        else:\n            print(f\"     ❌ {lift}% lift (need {required_for_lift:,})\")\n            break\n\nprint(f\"\\n💡 SAMPLE SIZE RECOMMENDATIONS:\")\nprint(f\"   • For 10% lift detection: ~{calculate_sample_size(2.0, 10):,} samples per variant\")\nprint(f\"   • For 15% lift detection: ~{calculate_sample_size(2.0, 15):,} samples per variant\")\nprint(f\"   • For 20% lift detection: ~{calculate_sample_size(2.0, 20):,} samples per variant\")\nprint(f\"   Note: Based on 2% baseline conversion rate, 95% confidence, 80% power\")",
+          "explanation": "Power analysis helps you plan tests properly. It tells you how many samples you need to detect meaningful differences and avoid wasting time on underpowered tests.",
+          "insights": [
+            "Smaller effects require much larger sample sizes to detect",
+            "Most email tests need 5,000+ samples per variant for reliable results",
+            "Plan your sample size BEFORE running the test, not after"
+          ]
+        },
+        {
+          "id": "practical-significance",
+          "title": "Business Impact Analysis",
+          "description": "Translate statistical results into business impact and ROI calculations",
+          "code": "# Business impact analysis\nprint(\"BUSINESS IMPACT ANALYSIS:\")\nprint(\"=\" * 50)\n\nfor result in results:\n    campaign_data = ab_tests[ab_tests['campaign_id'] == result['campaign']]\n    variant_a = campaign_data[campaign_data['variant'] == 'A'].iloc[0]\n    variant_b = campaign_data[campaign_data['variant'] == 'B'].iloc[0]\n    \n    # Assume we send 10,000 emails per month for this campaign type\n    monthly_volume = 10000\n    \n    print(f\"\\n💰 {result['campaign'].upper()} - BUSINESS IMPACT:\")\n    \n    if result['is_significant']:\n        winner = variant_b if result['conversion_lift'] > 0 else variant_a\n        winner_name = 'B' if result['conversion_lift'] > 0 else 'A'\n        \n        # Monthly impact calculations\n        baseline_monthly_conversions = monthly_volume * (variant_a['conversion_rate'] / 100)\n        winner_monthly_conversions = monthly_volume * (winner['conversion_rate'] / 100)\n        additional_conversions = winner_monthly_conversions - baseline_monthly_conversions\n        \n        baseline_monthly_revenue = monthly_volume * variant_a['revenue_per_email']\n        winner_monthly_revenue = monthly_volume * winner['revenue_per_email']\n        additional_revenue = winner_monthly_revenue - baseline_monthly_revenue\n        \n        # Annual impact\n        annual_additional_revenue = additional_revenue * 12\n        \n        print(f\"   🏆 Winning Variant: {winner_name}\")\n        print(f\"   📈 Monthly Impact:\")\n        print(f\"      • Additional Conversions: +{additional_conversions:.0f}\")\n        print(f\"      • Additional Revenue: +${additional_revenue:,.2f}\")\n        print(f\"      • Revenue Lift: {result['revenue_lift']:+.1f}%\")\n        print(f\"   📅 Annual Impact: +${annual_additional_revenue:,.2f}\")\n        \n        # ROI of implementing the change\n        implementation_cost = 500  # Assume $500 to implement new email template\n        annual_roi = ((annual_additional_revenue - implementation_cost) / implementation_cost * 100) if implementation_cost > 0 else float('inf')\n        \n        print(f\"   💡 Implementation ROI: {annual_roi:,.0f}% (assuming ${implementation_cost} implementation cost)\")\n        \n        # Confidence in recommendation\n        confidence_level = (1 - result['p_value']) * 100\n        print(f\"   🎯 Confidence Level: {confidence_level:.1f}%\")\n        \n        if confidence_level >= 95:\n            recommendation = \"STRONGLY RECOMMEND implementing winning variant\"\n        elif confidence_level >= 90:\n            recommendation = \"RECOMMEND implementing with monitoring\"\n        else:\n            recommendation = \"CONTINUE TESTING - results not conclusive\"\n            \n        print(f\"   ✅ Recommendation: {recommendation}\")\n        \n    else:\n        print(f\"   📊 Result: No significant difference detected\")\n        print(f\"   💡 Business Impact: Continue with either variant\")\n        print(f\"   🔄 Recommendation: Run larger test or test bigger changes\")\n        \n        # Calculate minimum effect size worth detecting\n        current_revenue = monthly_volume * variant_a['revenue_per_email'] * 12\n        min_worthwhile_lift = (1000 / current_revenue) * 100  # $1000 annual impact threshold\n        \n        print(f\"   📐 Minimum worthwhile effect: {min_worthwhile_lift:.1f}% revenue lift\")\n        print(f\"      (${1000:,} annual revenue impact threshold)\")\n\nprint(f\"\\n🎯 A/B TESTING BEST PRACTICES:\")\nprint(f\"   1. Plan sample size before testing (use power analysis)\")\nprint(f\"   2. Test big, bold changes - not minor tweaks\")\nprint(f\"   3. Focus on business metrics, not just statistical significance\")\nprint(f\"   4. Consider practical significance: is the lift worth implementing?\")\nprint(f\"   5. Run tests long enough to account for weekly patterns\")",
+          "explanation": "Statistical significance is only part of the story. You need to translate results into business impact to make informed decisions about what changes to implement.",
+          "insights": [
+            "Small statistically significant changes may not be worth implementing",
+            "Always calculate the business value of the observed lift",
+            "Consider implementation costs when evaluating ROI",
+            "High-confidence results (p < 0.01) warrant immediate action"
+          ]
+        },
+        {
+          "id": "test-recommendations",
+          "title": "Future Testing Strategy",
+          "description": "Generate recommendations for improving your A/B testing program",
+          "code": "# Testing strategy recommendations\nprint(\"A/B TESTING STRATEGY RECOMMENDATIONS:\")\nprint(\"=\" * 60)\n\n# Analyze current testing patterns\nsignificant_tests = sum(1 for result in results if result['is_significant'])\ntotal_tests = len(results)\nwin_rate = (significant_tests / total_tests * 100) if total_tests > 0 else 0\n\naverage_sample_size = ab_tests.groupby('campaign_id')['delivered'].sum().mean()\naverage_lift = np.mean([abs(result['conversion_lift']) for result in results])\n\nprint(f\"📊 CURRENT TESTING PROGRAM ANALYSIS:\")\nprint(f\"   Tests Run: {total_tests}\")\nprint(f\"   Significant Results: {significant_tests} ({win_rate:.0f}% win rate)\")\nprint(f\"   Average Sample Size: {average_sample_size:,.0f} per variant\")\nprint(f\"   Average Effect Size: {average_lift:.1f}% conversion lift\")\n\nprint(f\"\\n💡 STRATEGIC RECOMMENDATIONS:\")\n\n# Win rate analysis\nif win_rate < 20:\n    print(f\"   🔍 LOW WIN RATE ({win_rate:.0f}%): Test bigger, bolder changes\")\n    print(f\"      • Try completely different approaches, not minor tweaks\")\n    print(f\"      • Test different value propositions, not just copy changes\")\n    print(f\"      • Consider testing different email formats or layouts\")\nelif win_rate > 50:\n    print(f\"   🚀 HIGH WIN RATE ({win_rate:.0f}%): You're finding good improvements!\")\n    print(f\"      • Consider testing smaller, incremental improvements\")\n    print(f\"      • Focus on scaling successful patterns to other campaigns\")\nelse:\n    print(f\"   ✅ HEALTHY WIN RATE ({win_rate:.0f}%): Good balance of test boldness\")\n\n# Sample size analysis\nif average_sample_size < 2000:\n    print(f\"   📏 SMALL SAMPLE SIZES: Increase test volume for more reliable results\")\n    print(f\"      • Current average: {average_sample_size:,.0f}, recommend 3,000+ per variant\")\n    print(f\"      • Consider running tests longer or combining similar segments\")\nelif average_sample_size > 10000:\n    print(f\"   📊 LARGE SAMPLE SIZES: You can detect smaller effects reliably\")\n    print(f\"      • Test more nuanced changes and personalization\")\n    print(f\"      • Consider running more tests simultaneously\")\n\n# Effect size analysis\nif average_lift < 5:\n    print(f\"   📈 SMALL EFFECT SIZES: Focus on bigger, more impactful changes\")\n    print(f\"      • Test fundamental differences in messaging or design\")\n    print(f\"      • Consider testing different customer segments\")\nelif average_lift > 20:\n    print(f\"   🎯 LARGE EFFECT SIZES: Excellent! Keep testing bold changes\")\n    print(f\"      • Document what's working and apply patterns broadly\")\n    print(f\"      • Share insights across other marketing channels\")\n\nprint(f\"\\n🔮 NEXT TESTING PRIORITIES:\")\n\n# Generate specific test ideas based on current results\nhighest_revenue_campaign = max(results, key=lambda x: abs(x['revenue_lift']))\nprint(f\"   1. SCALE SUCCESS: Apply learnings from '{highest_revenue_campaign['campaign']}' to similar campaigns\")\n\nif any(not result['is_significant'] for result in results):\n    print(f\"   2. RETEST INCONCLUSIVE: Re-run tests with larger sample sizes or bigger changes\")\n\nprint(f\"   3. NEW TEST AREAS: Based on your data, consider testing:\")\nprint(f\"      • Subject line length and emoji usage\")\nprint(f\"      • Send time optimization by segment\")\nprint(f\"      • Personalization vs. generic messaging\")\nprint(f\"      • Different calls-to-action and urgency tactics\")\n\nprint(f\"\\n📝 TESTING CHECKLIST FOR FUTURE TESTS:\")\nprint(f\"   □ Define success metrics before starting\")\nprint(f\"   □ Calculate required sample size using power analysis\")\nprint(f\"   □ Ensure test runs for full business cycles (usually 1-2 weeks)\")\nprint(f\"   □ Document test hypothesis and expected impact\")\nprint(f\"   □ Plan implementation strategy for winning variants\")\nprint(f\"   □ Share results with broader marketing team\")",
+          "explanation": "A good A/B testing program constantly improves. This analysis helps you understand what's working and where to focus your testing efforts for maximum impact.",
+          "insights": [
+            "Track your testing program performance, not just individual tests",
+            "Low win rates suggest you need to test bigger changes",
+            "High-performing tests should inform your broader marketing strategy",
+            "Statistical rigor improves over time with better planning and processes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cohort-analysis",
+      "title": "Customer Cohort Analysis",
+      "description": "Analyze customer behavior over time using cohort analysis to understand retention and lifetime value patterns",
+      "estimatedTime": "10 minutes",
+      "difficulty": "Intermediate",
+      "category": "analytics",
+      "datasets": ["cohort-sample-data"],
+      "timeSavings": {
+        "manual": "4 hours in spreadsheets",
+        "automated": "8 minutes with Python",
+        "savings": "232 minutes saved per analysis"
+      },
+      "steps": [
+        {
+          "id": "cohort-data-setup",
+          "title": "Generate Customer Cohort Data",
+          "description": "Create sample customer transaction data and organize by cohorts",
+          "code": "import pandas as pd\nimport numpy as np\nfrom datetime import datetime, timedelta\nimport matplotlib.pyplot as plt\nimport seaborn as sns\n\n# Generate sample customer cohort data\nnp.random.seed(42)\ncustomers = []\n\nstart_date = datetime(2024, 1, 1)\nfor customer_id in range(1, 1001):  # 1000 customers\n    # Random acquisition date (first purchase)\n    acquisition_date = start_date + timedelta(days=np.random.randint(0, 180))  # 6 months\n    \n    # Simulate customer lifetime behavior\n    num_purchases = np.random.poisson(3) + 1  # Average 3 purchases, minimum 1\n    customer_lifetime_days = np.random.randint(30, 365)  # Up to 1 year lifetime\n    \n    # Generate purchase dates\n    for purchase_num in range(num_purchases):\n        if purchase_num == 0:\n            purchase_date = acquisition_date\n        else:\n            # Subsequent purchases within lifetime period\n            days_since_acquisition = np.random.randint(1, min(customer_lifetime_days, 300))\n            purchase_date = acquisition_date + timedelta(days=days_since_acquisition)\n        \n        # Purchase amount (varies by customer segment)\n        base_amount = np.random.choice([50, 100, 200], p=[0.5, 0.3, 0.2])  # Customer segments\n        purchase_amount = base_amount + np.random.randint(-20, 40)\n        purchase_amount = max(purchase_amount, 10)  # Minimum $10\n        \n        customers.append({\n            'customer_id': customer_id,\n            'purchase_date': purchase_date,\n            'purchase_amount': purchase_amount,\n            'acquisition_date': acquisition_date\n        })\n\ndf = pd.DataFrame(customers)\ndf['purchase_date'] = pd.to_datetime(df['purchase_date'])\ndf['acquisition_date'] = pd.to_datetime(df['acquisition_date'])\n\n# Add cohort information\ndf['acquisition_month'] = df['acquisition_date'].dt.to_period('M')\ndf['purchase_month'] = df['purchase_date'].dt.to_period('M')\ndf['period_number'] = (df['purchase_month'] - df['acquisition_month']).apply(attrgetter('n'))\n\nfrom operator import attrgetter\n\nprint(\"Customer Cohort Data Sample:\")\nprint(df.head(10))\nprint(f\"\\nDataset Overview:\")\nprint(f\"Total Transactions: {len(df):,}\")\nprint(f\"Unique Customers: {df['customer_id'].nunique():,}\")\nprint(f\"Date Range: {df['purchase_date'].min().strftime('%Y-%m-%d')} to {df['purchase_date'].max().strftime('%Y-%m-%d')}\")\nprint(f\"Acquisition Cohorts: {df['acquisition_month'].nunique()}\")",
+          "explanation": "Cohort analysis groups customers by when they first made a purchase (acquisition date) and tracks their behavior over time. This helps identify retention patterns and customer lifetime value.",
+          "expectedOutput": "Customer transaction data organized by cohorts",
+          "insights": [
+            "Each cohort represents customers acquired in the same time period",
+            "Period number shows months since first purchase (0 = acquisition month)"
+          ]
+        },
+        {
+          "id": "retention-analysis",
+          "title": "Customer Retention Analysis",
+          "description": "Calculate retention rates for each cohort over time",
+          "code": "# Calculate retention rates by cohort\ncohort_data = df.groupby(['acquisition_month', 'period_number'])['customer_id'].nunique().reset_index()\ncohort_data.rename(columns={'customer_id': 'customers'}, inplace=True)\n\n# Get cohort sizes (customers acquired in each month)\ncohort_sizes = df.groupby('acquisition_month')['customer_id'].nunique().reset_index()\ncohort_sizes.rename(columns={'customer_id': 'cohort_size'}, inplace=True)\n\n# Merge to calculate retention rates\ncohort_data = cohort_data.merge(cohort_sizes, on='acquisition_month')\ncohort_data['retention_rate'] = (cohort_data['customers'] / cohort_data['cohort_size'] * 100).round(2)\n\n# Create retention table (pivot for better visualization)\nretention_table = cohort_data.pivot(index='acquisition_month', columns='period_number', values='retention_rate')\nretention_table = retention_table.fillna(0)  # Fill missing periods with 0\n\nprint(\"CUSTOMER RETENTION RATES BY COHORT (%)\")\nprint(\"=\" * 60)\nprint(\"Cohort = Month customers were acquired\")\nprint(\"Period = Months since first purchase (0 = acquisition month)\")\nprint()\nprint(retention_table)\n\n# Calculate average retention rates across all cohorts\naverage_retention = retention_table.mean()\nprint(f\"\\nAVERAGE RETENTION RATES ACROSS ALL COHORTS:\")\nfor period, rate in average_retention.items():\n    if rate > 0:  # Only show periods with data\n        print(f\"Month {period}: {rate:.1f}%\")\n\n# Key insights\nprint(f\"\\n📊 RETENTION INSIGHTS:\")\nmonth_1_retention = average_retention[1] if 1 in average_retention else 0\nmonth_3_retention = average_retention[3] if 3 in average_retention else 0\nmonth_6_retention = average_retention[6] if 6 in average_retention else 0\n\nprint(f\"   • Month 1 Retention: {month_1_retention:.1f}% (typical benchmark: 20-30%)\")\nprint(f\"   • Month 3 Retention: {month_3_retention:.1f}% (typical benchmark: 10-15%)\")\nprint(f\"   • Month 6 Retention: {month_6_retention:.1f}% (typical benchmark: 5-10%)\")\n\nif month_1_retention > 30:\n    print(f\"   ✅ Excellent 1-month retention - customers find value quickly\")\nelif month_1_retention > 20:\n    print(f\"   ✅ Good 1-month retention - solid customer experience\")\nelse:\n    print(f\"   ⚠️  Low 1-month retention - focus on onboarding and early engagement\")",
+          "explanation": "Retention rates show what percentage of customers from each cohort make repeat purchases in subsequent months. This reveals the health of your customer relationships.",
+          "chartType": "table",
+          "insights": [
+            "Month 0 is always 100% (customers must purchase to be in the cohort)",
+            "Sharp drops in Month 1 indicate onboarding issues",
+            "Stable retention after Month 3 suggests good long-term value"
+          ]
+        },
+        {
+          "id": "revenue-cohorts",
+          "title": "Revenue Cohort Analysis",
+          "description": "Analyze revenue patterns and customer lifetime value by cohort",
+          "code": "# Revenue analysis by cohort\nrevenue_cohort_data = df.groupby(['acquisition_month', 'period_number'])['purchase_amount'].sum().reset_index()\nrevenue_cohort_data.rename(columns={'purchase_amount': 'revenue'}, inplace=True)\n\n# Add cohort sizes for per-customer calculations\nrevenue_cohort_data = revenue_cohort_data.merge(cohort_sizes, on='acquisition_month')\nrevenue_cohort_data['revenue_per_customer'] = (revenue_cohort_data['revenue'] / revenue_cohort_data['cohort_size']).round(2)\n\n# Create revenue per customer table\nrevenue_table = revenue_cohort_data.pivot(index='acquisition_month', columns='period_number', values='revenue_per_customer')\nrevenue_table = revenue_table.fillna(0)\n\nprint(\"REVENUE PER CUSTOMER BY COHORT ($)\")\nprint(\"=\" * 50)\nprint(revenue_table)\n\n# Calculate cumulative revenue (lifetime value progression)\ncumulative_revenue = revenue_table.cumsum(axis=1)\n\nprint(\"\\nCUMULATIVE REVENUE PER CUSTOMER (LIFETIME VALUE) ($)\")\nprint(\"=\" * 60)\nprint(cumulative_revenue)\n\n# Average customer lifetime value progression\naverage_clv_progression = cumulative_revenue.mean()\nprint(f\"\\nAVERAGE CUSTOMER LIFETIME VALUE PROGRESSION:\")\nfor period, clv in average_clv_progression.items():\n    if clv > 0:\n        print(f\"   After {period} months: ${clv:.2f}\")\n\n# Calculate key CLV metrics\nmax_period = max([col for col in cumulative_revenue.columns if cumulative_revenue[col].mean() > 0])\nfinal_clv = average_clv_progression[max_period]\ninitial_purchase = average_clv_progression[0]\n\nprint(f\"\\n💰 CUSTOMER LIFETIME VALUE INSIGHTS:\")\nprint(f\"   • Average First Purchase: ${initial_purchase:.2f}\")\nprint(f\"   • Average Lifetime Value ({max_period} months): ${final_clv:.2f}\")\nprint(f\"   • CLV Multiple: {final_clv / initial_purchase:.1f}x first purchase\")\n\n# Month-over-month CLV growth\nprint(f\"\\n📈 CLV GROWTH PATTERN:\")\nfor i in range(1, min(7, len(average_clv_progression))):\n    if i in average_clv_progression and (i-1) in average_clv_progression:\n        current_clv = average_clv_progression[i]\n        previous_clv = average_clv_progression[i-1]\n        growth = current_clv - previous_clv\n        \n        if growth > 0:\n            print(f\"   Month {i}: +${growth:.2f} ({(growth/previous_clv*100):.0f}% increase)\")\n        else:\n            print(f\"   Month {i}: No additional revenue\")",
+          "explanation": "Revenue cohort analysis shows how much value each cohort generates over time. This is crucial for understanding customer lifetime value and return on acquisition investment.",
+          "chartType": "line",
+          "insights": [
+            "CLV typically grows rapidly in first 3 months, then stabilizes",
+            "CLV multiples of 2-4x first purchase indicate healthy repeat business",
+            "Declining CLV growth suggests need for retention campaigns"
+          ]
+        },
+        {
+          "id": "cohort-comparison",
+          "title": "Compare Cohort Performance",
+          "description": "Identify which acquisition periods produced the best customers",
+          "code": "# Compare cohort performance\ncohort_performance = []\n\nfor cohort in cohort_sizes['acquisition_month']:\n    cohort_customers = df[df['acquisition_month'] == cohort]\n    \n    # Basic metrics\n    total_customers = cohort_customers['customer_id'].nunique()\n    total_revenue = cohort_customers['purchase_amount'].sum()\n    avg_clv = total_revenue / total_customers\n    \n    # Purchase frequency\n    purchases_per_customer = len(cohort_customers) / total_customers\n    avg_order_value = cohort_customers['purchase_amount'].mean()\n    \n    # Retention metrics (customers who made 2+ purchases)\n    repeat_customers = cohort_customers.groupby('customer_id').size()\n    repeat_customer_rate = (repeat_customers > 1).sum() / total_customers * 100\n    \n    # Time-based metrics\n    first_purchases = cohort_customers.groupby('customer_id')['purchase_date'].min()\n    last_purchases = cohort_customers.groupby('customer_id')['purchase_date'].max()\n    avg_customer_lifespan = (last_purchases - first_purchases).dt.days.mean()\n    \n    cohort_performance.append({\n        'cohort': cohort,\n        'customers': total_customers,\n        'total_revenue': total_revenue,\n        'avg_clv': avg_clv,\n        'purchases_per_customer': purchases_per_customer,\n        'avg_order_value': avg_order_value,\n        'repeat_customer_rate': repeat_customer_rate,\n        'avg_lifespan_days': avg_customer_lifespan\n    })\n\nperformance_df = pd.DataFrame(cohort_performance)\nperformance_df = performance_df.sort_values('avg_clv', ascending=False)\n\nprint(\"COHORT PERFORMANCE COMPARISON\")\nprint(\"=\" * 80)\nprint(f\"{'Cohort':<12} {'Customers':<10} {'Avg CLV':<10} {'AOV':<8} {'Repeat %':<10} {'Lifespan':<10}\")\nprint(\"-\" * 80)\n\nfor _, row in performance_df.iterrows():\n    cohort_str = str(row['cohort'])\n    print(f\"{cohort_str:<12} {row['customers']:<10} ${row['avg_clv']:<9.2f} ${row['avg_order_value']:<7.2f} {row['repeat_customer_rate']:<9.1f}% {row['avg_lifespan_days']:<9.0f}d\")\n\n# Identify best and worst performing cohorts\nbest_cohort = performance_df.iloc[0]\nworst_cohort = performance_df.iloc[-1]\n\nprint(f\"\\n🏆 BEST PERFORMING COHORT: {best_cohort['cohort']}\")\nprint(f\"   • Average CLV: ${best_cohort['avg_clv']:.2f}\")\nprint(f\"   • Repeat Customer Rate: {best_cohort['repeat_customer_rate']:.1f}%\")\nprint(f\"   • Average Order Value: ${best_cohort['avg_order_value']:.2f}\")\n\nprint(f\"\\n⚠️  LOWEST PERFORMING COHORT: {worst_cohort['cohort']}\")\nprint(f\"   • Average CLV: ${worst_cohort['avg_clv']:.2f}\")\nprint(f\"   • Repeat Customer Rate: {worst_cohort['repeat_customer_rate']:.1f}%\")\nprint(f\"   • Average Order Value: ${worst_cohort['avg_order_value']:.2f}\")\n\n# Performance trends over time\nperformance_df_sorted = performance_df.sort_values('cohort')\nprint(f\"\\n📈 PERFORMANCE TRENDS:\")\n\n# CLV trend\nclv_trend = performance_df_sorted['avg_clv'].pct_change().mean() * 100\nif clv_trend > 5:\n    print(f\"   ✅ Customer value improving over time (+{clv_trend:.1f}% average growth)\")\nelif clv_trend < -5:\n    print(f\"   ⚠️  Customer value declining over time ({clv_trend:.1f}% average decline)\")\nelse:\n    print(f\"   ➡️  Customer value stable over time ({clv_trend:+.1f}% average change)\")\n\n# Repeat rate trend\nrepeat_trend = performance_df_sorted['repeat_customer_rate'].pct_change().mean() * 100\nif repeat_trend > 5:\n    print(f\"   ✅ Repeat purchase rates improving (+{repeat_trend:.1f}% average growth)\")\nelif repeat_trend < -5:\n    print(f\"   ⚠️  Repeat purchase rates declining ({repeat_trend:.1f}% average decline)\")\nelse:\n    print(f\"   ➡️  Repeat purchase rates stable ({repeat_trend:+.1f}% average change)\")",
+          "explanation": "Comparing cohorts reveals which acquisition periods brought in the most valuable customers. This can help identify seasonal patterns or the impact of marketing campaigns.",
+          "chartType": "bar",
+          "insights": [
+            "Early cohorts often have higher CLV due to longer observation period",
+            "Seasonal patterns may affect cohort quality (holiday vs. regular periods)",
+            "Marketing campaign effectiveness can be measured through cohort performance"
+          ]
+        },
+        {
+          "id": "actionable-insights",
+          "title": "Generate Business Recommendations",
+          "description": "Turn cohort analysis into specific actions for improving customer retention and lifetime value",
+          "code": "# Generate actionable business recommendations\nprint(\"🎯 COHORT ANALYSIS BUSINESS RECOMMENDATIONS\")\nprint(\"=\" * 60)\n\n# Overall retention health\noverall_month1_retention = average_retention[1] if 1 in average_retention else 0\noverall_month3_retention = average_retention[3] if 3 in average_retention else 0\n\nprint(f\"📊 RETENTION HEALTH ASSESSMENT:\")\n\nif overall_month1_retention < 20:\n    print(f\"   🚨 CRITICAL: 1-month retention is {overall_month1_retention:.1f}% (target: 25%+)\")\n    print(f\"   ACTION: Implement onboarding email sequence within first 30 days\")\n    print(f\"   ACTION: Survey recent customers about their experience\")\n    print(f\"   ACTION: Offer first-time buyer incentives for second purchase\")\nelif overall_month1_retention < 30:\n    print(f\"   ⚠️  OPPORTUNITY: 1-month retention is {overall_month1_retention:.1f}% (target: 30%+)\")\n    print(f\"   ACTION: A/B test different onboarding sequences\")\n    print(f\"   ACTION: Create customer education content\")\nelse:\n    print(f\"   ✅ STRONG: 1-month retention is {overall_month1_retention:.1f}%\")\n    print(f\"   ACTION: Document and scale successful onboarding practices\")\n\n# CLV optimization\navg_clv_6months = average_clv_progression[6] if 6 in average_clv_progression else average_clv_progression[max(average_clv_progression.keys())]\navg_first_purchase = average_clv_progression[0]\nclv_multiple = avg_clv_6months / avg_first_purchase\n\nprint(f\"\\n💰 CUSTOMER LIFETIME VALUE OPTIMIZATION:\")\nprint(f\"   Current CLV Multiple: {clv_multiple:.1f}x first purchase\")\n\nif clv_multiple < 2.0:\n    print(f\"   🚨 LOW CLV MULTIPLE (target: 3x+)\")\n    print(f\"   ACTION: Launch win-back email campaigns for churned customers\")\n    print(f\"   ACTION: Create subscription or loyalty program\")\n    print(f\"   ACTION: Implement cross-sell recommendations\")\nelif clv_multiple < 3.0:\n    print(f\"   ⚠️  MODERATE CLV MULTIPLE (target: 3x+)\")\n    print(f\"   ACTION: Develop customer success program\")\n    print(f\"   ACTION: Create referral incentives\")\nelse:\n    print(f\"   ✅ EXCELLENT CLV MULTIPLE\")\n    print(f\"   ACTION: Focus on acquiring similar high-value customer segments\")\n\n# Cohort-specific recommendations\nprint(f\"\\n🎯 COHORT-SPECIFIC ACTIONS:\")\n\n# Best performing cohort insights\nbest_cohort_month = str(best_cohort['cohort']).split('-')[1]\nprint(f\"   🏆 REPLICATE SUCCESS: {best_cohort['cohort']} cohort performed best\")\nprint(f\"   ACTION: Analyze marketing campaigns from {best_cohort_month}/{str(best_cohort['cohort']).split('-')[0]}\")\nprint(f\"   ACTION: Identify customer acquisition channels used that month\")\nprint(f\"   ACTION: Replicate successful messaging and targeting\")\n\n# Recent cohort performance\nrecent_cohorts = performance_df.head(3)  # Most recent cohorts (highest CLV)\nif len(recent_cohorts) > 1:\n    recent_clv_trend = (recent_cohorts['avg_clv'].iloc[0] - recent_cohorts['avg_clv'].iloc[-1]) / recent_cohorts['avg_clv'].iloc[-1] * 100\n    \n    if recent_clv_trend > 10:\n        print(f\"   📈 IMPROVING TREND: Recent cohorts show {recent_clv_trend:.0f}% CLV improvement\")\n        print(f\"   ACTION: Scale current acquisition strategies\")\n        print(f\"   ACTION: Increase marketing budget for proven channels\")\n    elif recent_clv_trend < -10:\n        print(f\"   📉 DECLINING TREND: Recent cohorts show {recent_clv_trend:.0f}% CLV decline\")\n        print(f\"   ACTION: Review recent changes to product or marketing\")\n        print(f\"   ACTION: Survey recent customers about satisfaction\")\n\n# Retention improvement strategies\nprint(f\"\\n🔄 RETENTION IMPROVEMENT STRATEGIES:\")\n\nif overall_month3_retention > 0:\n    retention_drop = overall_month1_retention - overall_month3_retention\n    if retention_drop > 15:\n        print(f\"   ⚠️  LARGE RETENTION DROP: {retention_drop:.1f}% between months 1-3\")\n        print(f\"   ACTION: Create month 2 re-engagement campaign\")\n        print(f\"   ACTION: Offer limited-time discounts to at-risk customers\")\n        print(f\"   ACTION: Implement customer health scoring\")\n\n# Seasonal considerations\nprint(f\"\\n📅 SEASONAL OPTIMIZATION:\")\nmonthly_performance = performance_df_sorted.copy()\nmonthly_performance['month_num'] = monthly_performance['cohort'].dt.month\n\nbest_month = monthly_performance.loc[monthly_performance['avg_clv'].idxmax(), 'month_num']\nworst_month = monthly_performance.loc[monthly_performance['avg_clv'].idxmin(), 'month_num']\n\nmonth_names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']\n\nprint(f\"   🏆 BEST ACQUISITION MONTH: {month_names[best_month-1]}\")\nprint(f\"   ACTION: Increase marketing spend in {month_names[best_month-1]}\")\nprint(f\"   ACTION: Plan major campaigns around this period\")\n\nprint(f\"   ⚠️  CHALLENGING MONTH: {month_names[worst_month-1]}\")\nprint(f\"   ACTION: Adjust expectations and budgets for {month_names[worst_month-1]}\")\nprint(f\"   ACTION: Test different messaging or offers during this period\")\n\nprint(f\"\\n📋 IMPLEMENTATION PRIORITY:\")\nprint(f\"   1. HIGH PRIORITY: Fix onboarding to improve 1-month retention\")\nprint(f\"   2. MEDIUM PRIORITY: Create retention campaigns for months 2-3\")\nprint(f\"   3. LONG TERM: Replicate successful cohort acquisition strategies\")\nprint(f\"   4. ONGOING: Monitor cohort performance monthly for early trend detection\")",
+          "explanation": "The real value of cohort analysis comes from turning insights into action. These recommendations are based on your actual customer behavior patterns and can drive significant business impact.",
+          "insights": [
+            "Focus on onboarding improvements first - they have the highest impact",
+            "Successful cohorts reveal what marketing strategies actually work",
+            "Regular cohort monitoring helps catch problems before they become critical",
+            "CLV improvements compound over time, making retention investments very profitable"
+          ]
+        }
+      ]
+    }
+  ]
+}

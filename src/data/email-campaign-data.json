@@ -1,0 +1,18 @@
+{
+  "name": "Email Campaign Performance Data",
+  "description": "A/B test results from email campaigns including open rates, click rates, and conversion data",
+  "data": [
+    {"campaign_id": "summer-sale-2024", "variant": "A", "subject": "50% Off Summer Collection", "sent": 5000, "delivered": 4850, "opened": 1455, "clicked": 145, "conversions": 23, "revenue": 2300, "send_date": "2024-06-15", "segment": "loyal_customers"},
+    {"campaign_id": "summer-sale-2024", "variant": "B", "subject": "Your Summer Savings Await 🌞", "sent": 5000, "delivered": 4820, "opened": 1687, "clicked": 203, "conversions": 35, "revenue": 3500, "send_date": "2024-06-15", "segment": "loyal_customers"},
+    {"campaign_id": "welcome-series-1", "variant": "A", "subject": "Welcome to [Brand]!", "sent": 2500, "delivered": 2425, "opened": 1212, "clicked": 242, "conversions": 48, "revenue": 1440, "send_date": "2024-06-01", "segment": "new_subscribers"},
+    {"campaign_id": "welcome-series-1", "variant": "B", "subject": "Thanks for joining our community", "sent": 2500, "delivered": 2450, "opened": 1029, "clicked": 185, "conversions": 31, "revenue": 930, "send_date": "2024-06-01", "segment": "new_subscribers"},
+    {"campaign_id": "product-launch", "variant": "A", "subject": "Introducing our newest innovation", "sent": 8000, "delivered": 7680, "opened": 1536, "clicked": 184, "conversions": 37, "revenue": 4070, "send_date": "2024-06-10", "segment": "engaged_users"},
+    {"campaign_id": "product-launch", "variant": "B", "subject": "The product you've been waiting for", "sent": 8000, "delivered": 7720, "opened": 2009, "clicked": 281, "conversions": 62, "revenue": 6820, "send_date": "2024-06-10", "segment": "engaged_users"},
+    {"campaign_id": "cart-abandonment", "variant": "A", "subject": "You forgot something...", "sent": 3200, "delivered": 3104, "opened": 1242, "clicked": 372, "conversions": 89, "revenue": 2670, "send_date": "2024-06-20", "segment": "cart_abandoners"},
+    {"campaign_id": "cart-abandonment", "variant": "B", "subject": "Complete your purchase & save 10%", "sent": 3200, "delivered": 3136, "opened": 1379, "clicked": 441, "conversions": 118, "revenue": 3540, "send_date": "2024-06-20", "segment": "cart_abandoners"},
+    {"campaign_id": "re-engagement", "variant": "A", "subject": "We miss you!", "sent": 10000, "delivered": 9500, "opened": 855, "clicked": 68, "conversions": 7, "revenue": 210, "send_date": "2024-06-25", "segment": "inactive_users"},
+    {"campaign_id": "re-engagement", "variant": "B", "subject": "Special offer just for you - 40% off", "sent": 10000, "delivered": 9600, "opened": 1440, "clicked": 173, "conversions": 26, "revenue": 780, "send_date": "2024-06-25", "segment": "inactive_users"},
+    {"campaign_id": "newsletter-weekly", "variant": "A", "subject": "This week's top stories", "sent": 15000, "delivered": 14400, "opened": 4032, "clicked": 403, "conversions": 24, "revenue": 720, "send_date": "2024-06-17", "segment": "newsletter_subscribers"},
+    {"campaign_id": "newsletter-weekly", "variant": "B", "subject": "5 trending topics you can't miss", "sent": 15000, "delivered": 14550, "opened": 4365, "clicked": 582, "conversions": 41, "revenue": 1230, "send_date": "2024-06-17", "segment": "newsletter_subscribers"}
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "Google Analytics Sample Data",
+  "description": "30 days of website traffic data including sessions, users, bounce rate, and conversion data",
+  "data": [
+    {"date": "2024-01-01", "sessions": 1250, "users": 892, "page_views": 3890, "bounce_rate": 0.42, "avg_session_duration": 145, "conversions": 23, "revenue": 1150, "source": "organic", "device": "desktop"},
+    {"date": "2024-01-01", "sessions": 890, "users": 634, "page_views": 2340, "bounce_rate": 0.38, "avg_session_duration": 128, "conversions": 18, "revenue": 900, "source": "organic", "device": "mobile"},
+    {"date": "2024-01-01", "sessions": 320, "users": 287, "page_views": 670, "bounce_rate": 0.35, "avg_session_duration": 156, "conversions": 8, "revenue": 400, "source": "paid", "device": "desktop"},
+    {"date": "2024-01-02", "sessions": 1180, "users": 845, "page_views": 3654, "bounce_rate": 0.45, "avg_session_duration": 142, "conversions": 19, "revenue": 950, "source": "organic", "device": "desktop"},
+    {"date": "2024-01-02", "sessions": 920, "users": 678, "page_views": 2456, "bounce_rate": 0.40, "avg_session_duration": 135, "conversions": 22, "revenue": 1100, "source": "organic", "device": "mobile"},
+    {"date": "2024-01-02", "sessions": 410, "users": 356, "page_views": 890, "bounce_rate": 0.32, "avg_session_duration": 168, "conversions": 12, "revenue": 600, "source": "paid", "device": "desktop"},
+    {"date": "2024-01-03", "sessions": 1340, "users": 956, "page_views": 4120, "bounce_rate": 0.39, "avg_session_duration": 152, "conversions": 28, "revenue": 1400, "source": "organic", "device": "desktop"},
+    {"date": "2024-01-03", "sessions": 1050, "users": 743, "page_views": 2890, "bounce_rate": 0.36, "avg_session_duration": 148, "conversions": 24, "revenue": 1200, "source": "organic", "device": "mobile"},
+    {"date": "2024-01-03", "sessions": 380, "users": 324, "page_views": 780, "bounce_rate": 0.31, "avg_session_duration": 172, "conversions": 11, "revenue": 550, "source": "paid", "device": "desktop"},
+    {"date": "2024-01-04", "sessions": 1420, "users": 1012, "page_views": 4356, "bounce_rate": 0.41, "avg_session_duration": 149, "conversions": 31, "revenue": 1550, "source": "organic", "device": "desktop"},
+    {"date": "2024-01-04", "sessions": 1120, "users": 823, "page_views": 3124, "bounce_rate": 0.37, "avg_session_duration": 156, "conversions": 29, "revenue": 1450, "source": "organic", "device": "mobile"},
+    {"date": "2024-01-04", "sessions": 450, "users": 398, "page_views": 956, "bounce_rate": 0.29, "avg_session_duration": 178, "conversions": 15, "revenue": 750, "source": "paid", "device": "desktop"},
+    {"date": "2024-01-05", "sessions": 1380, "users": 987, "page_views": 4234, "bounce_rate": 0.43, "avg_session_duration": 147, "conversions": 27, "revenue": 1350, "source": "organic", "device": "desktop"},
+    {"date": "2024-01-05", "sessions": 1080, "users": 789, "page_views": 2978, "bounce_rate": 0.39, "avg_session_duration": 153, "conversions": 26, "revenue": 1300, "source": "organic", "device": "mobile"},
+    {"date": "2024-01-05", "sessions": 420, "users": 367, "page_views": 867, "bounce_rate": 0.33, "avg_session_duration": 165, "conversions": 13, "revenue": 650, "source": "paid", "device": "desktop"},
+    {"date": "2024-01-06", "sessions": 980, "users": 702, "page_views": 2890, "bounce_rate": 0.48, "avg_session_duration": 134, "conversions": 17, "revenue": 850, "source": "organic", "device": "desktop"},
+    {"date": "2024-01-06", "sessions": 760, "users": 543, "page_views": 1987, "bounce_rate": 0.44, "avg_session_duration": 129, "conversions": 14, "revenue": 700, "source": "organic", "device": "mobile"},
+    {"date": "2024-01-06", "sessions": 290, "users": 254, "page_views": 589, "bounce_rate": 0.37, "avg_session_duration": 159, "conversions": 7, "revenue": 350, "source": "paid", "device": "desktop"},
+    {"date": "2024-01-07", "sessions": 890, "users": 634, "page_views": 2567, "bounce_rate": 0.52, "avg_session_duration": 128, "conversions": 15, "revenue": 750, "source": "organic", "device": "desktop"},
+    {"date": "2024-01-07", "sessions": 720, "users": 512, "page_views": 1823, "bounce_rate": 0.47, "avg_session_duration": 125, "conversions": 12, "revenue": 600, "source": "organic", "device": "mobile"},
+    {"date": "2024-01-07", "sessions": 270, "users": 237, "page_views": 534, "bounce_rate": 0.40, "avg_session_duration": 152, "conversions": 6, "revenue": 300, "source": "paid", "device": "desktop"}
+  ]
+}

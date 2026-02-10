@@ -1,0 +1,27 @@
+{
+  "name": "Marketing Spreadsheet Data",
+  "description": "Sample data for automated reporting including campaign costs, leads, and ROI calculations",
+  "data": [
+    {"date": "2024-01-01", "campaign": "Google Ads - Search", "spend": 450, "impressions": 12500, "clicks": 234, "leads": 23, "customers": 8, "revenue": 1600, "channel": "paid_search"},
+    {"date": "2024-01-01", "campaign": "Facebook Ads - Lookalike", "spend": 320, "impressions": 45000, "clicks": 890, "leads": 67, "customers": 18, "revenue": 2700, "channel": "social_media"},
+    {"date": "2024-01-01", "campaign": "LinkedIn Ads - B2B", "spend": 680, "impressions": 8900, "clicks": 156, "leads": 34, "customers": 12, "revenue": 4800, "channel": "social_media"},
+    {"date": "2024-01-02", "campaign": "Google Ads - Search", "spend": 520, "impressions": 13200, "clicks": 267, "leads": 28, "customers": 11, "revenue": 2200, "channel": "paid_search"},
+    {"date": "2024-01-02", "campaign": "Facebook Ads - Lookalike", "spend": 380, "impressions": 48000, "clicks": 945, "leads": 72, "customers": 19, "revenue": 2850, "channel": "social_media"},
+    {"date": "2024-01-02", "campaign": "LinkedIn Ads - B2B", "spend": 720, "impressions": 9400, "clicks": 178, "leads": 41, "customers": 15, "revenue": 6000, "channel": "social_media"},
+    {"date": "2024-01-03", "campaign": "Google Ads - Search", "spend": 480, "impressions": 11800, "clicks": 221, "leads": 19, "customers": 6, "revenue": 1200, "channel": "paid_search"},
+    {"date": "2024-01-03", "campaign": "Facebook Ads - Lookalike", "spend": 350, "impressions": 42000, "clicks": 823, "leads": 58, "customers": 14, "revenue": 2100, "channel": "social_media"},
+    {"date": "2024-01-03", "campaign": "LinkedIn Ads - B2B", "spend": 650, "impressions": 8600, "clicks": 143, "leads": 29, "customers": 9, "revenue": 3600, "channel": "social_media"},
+    {"date": "2024-01-04", "campaign": "Google Ads - Search", "spend": 590, "impressions": 14500, "clicks": 298, "leads": 35, "customers": 14, "revenue": 2800, "channel": "paid_search"},
+    {"date": "2024-01-04", "campaign": "Facebook Ads - Lookalike", "spend": 420, "impressions": 52000, "clicks": 1045, "leads": 89, "customers": 25, "revenue": 3750, "channel": "social_media"},
+    {"date": "2024-01-04", "campaign": "LinkedIn Ads - B2B", "spend": 750, "impressions": 9800, "clicks": 189, "leads": 43, "customers": 16, "revenue": 6400, "channel": "social_media"},
+    {"date": "2024-01-05", "campaign": "Google Ads - Search", "spend": 510, "impressions": 12900, "clicks": 245, "leads": 24, "customers": 9, "revenue": 1800, "channel": "paid_search"},
+    {"date": "2024-01-05", "campaign": "Facebook Ads - Lookalike", "spend": 390, "impressions": 46000, "clicks": 912, "leads": 71, "customers": 20, "revenue": 3000, "channel": "social_media"},
+    {"date": "2024-01-05", "campaign": "LinkedIn Ads - B2B", "spend": 680, "impressions": 8900, "clicks": 167, "leads": 37, "customers": 13, "revenue": 5200, "channel": "social_media"},
+    {"date": "2024-01-06", "campaign": "Google Ads - Search", "spend": 380, "impressions": 10200, "clicks": 198, "leads": 18, "customers": 5, "revenue": 1000, "channel": "paid_search"},
+    {"date": "2024-01-06", "campaign": "Facebook Ads - Lookalike", "spend": 290, "impressions": 35000, "clicks": 702, "leads": 45, "customers": 11, "revenue": 1650, "channel": "social_media"},
+    {"date": "2024-01-06", "campaign": "LinkedIn Ads - B2B", "spend": 520, "impressions": 7200, "clicks": 124, "leads": 23, "customers": 7, "revenue": 2800, "channel": "social_media"},
+    {"date": "2024-01-07", "campaign": "Google Ads - Search", "spend": 340, "impressions": 9500, "clicks": 176, "leads": 15, "customers": 4, "revenue": 800, "channel": "paid_search"},
+    {"date": "2024-01-07", "campaign": "Facebook Ads - Lookalike", "spend": 250, "impressions": 32000, "clicks": 634, "leads": 38, "customers": 9, "revenue": 1350, "channel": "social_media"},
+    {"date": "2024-01-07", "campaign": "LinkedIn Ads - B2B", "spend": 480, "impressions": 6800, "clicks": 112, "leads": 19, "customers": 5, "revenue": 2000, "channel": "social_media"}
+  ]
+}
